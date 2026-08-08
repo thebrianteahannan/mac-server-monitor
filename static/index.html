@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disk & Docker Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Disk & Docker Monitor</h1>
+        <p id="conn-status" class="sub">Connecting…</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="auto">
+        <input type="checkbox" id="auto-refresh" checked />
+        Auto-refresh
+      </label>
+      <button type="button" class="btn ghost" id="btn-refresh">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs mode-tabs" role="tablist" aria-label="Monitor mode">
+      <button type="button" class="tab active" data-mode="docker" role="tab">Docker</button>
+      <button type="button" class="tab" data-mode="mac" role="tab">Mac Disk</button>
+    </nav>
+
+    <div id="view-docker" class="mode-view active">
+      <section class="hero-disk" id="disk-section">
+        <div class="hero-copy">
+          <p class="eyebrow">Docker disk pressure</p>
+          <p class="hero-total" id="disk-total">—</p>
+          <p class="hero-reclaim" id="disk-reclaim">Reclaimable: —</p>
+        </div>
+        <div class="layer-bars" id="layer-bars"></div>
+        <div class="prune-row">
+          <button type="button" class="btn warn" data-prune="containers">Prune stopped</button>
+          <button type="button" class="btn warn" data-prune="images">Prune unused images</button>
+          <button type="button" class="btn warn" data-prune="volumes">Prune unused volumes</button>
+          <button type="button" class="btn warn" data-prune="build_cache">Prune build cache</button>
+          <button type="button" class="btn danger" data-prune="system">Safe system prune</button>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="containers" role="tab">Containers</button>
+        <button type="button" class="tab" data-tab="images" role="tab">Images</button>
+        <button type="button" class="tab" data-tab="volumes" role="tab">Volumes</button>
+      </nav>
+
+      <section id="panel-containers" class="panel active">
+        <div class="panel-tools">
+          <input type="search" id="filter-containers" placeholder="Filter containers…" />
+          <label><input type="checkbox" id="only-running" /> Running only</label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>State</th>
+                <th>Image</th>
+                <th>Ports</th>
+                <th>Age</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-containers"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-images" class="panel">
+        <div class="panel-tools">
+          <input type="search" id="filter-images" placeholder="Filter images…" />
+          <label><input type="checkbox" id="only-unused-images" /> Unused only</label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Size</th>
+                <th>In use</th>
+                <th>Age</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-images"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-volumes" class="panel">
+        <div class="panel-tools">
+          <input type="search" id="filter-volumes" placeholder="Filter volumes…" />
+          <label><input type="checkbox" id="only-unused-volumes" /> Unused only</label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Size</th>
+                <th>Used by</th>
+                <th>Age</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-volumes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-mac" class="mode-view">
+      <section class="hero-disk">
+        <div class="hero-copy">
+          <p class="eyebrow">Mac disk space</p>
+          <p class="hero-total" id="mac-used">—</p>
+          <p class="hero-reclaim" id="mac-free">Free: —</p>
+          <p class="muted" id="mac-scanned">Not scanned yet</p>
+        </div>
+        <div class="mac-meter" aria-hidden="true">
+          <div class="mac-meter-fill" id="mac-meter-fill"></div>
+        </div>
+        <div id="mac-alerts" class="mac-alerts" hidden></div>
+        <div class="prune-row">
+          <button type="button" class="btn ghost" id="btn-mac-rescan">Rescan disk</button>
+          <button type="button" class="btn warn" id="btn-thin-snapshots">Thin local snapshots</button>
+          <button type="button" class="btn ghost" id="btn-ntfy-test">Test Notify alert</button>
+        </div>
+      </section>
+
+      <section class="pressure-panel" id="pressure-panel">
+        <h2 class="section-title">Vanishing space detective</h2>
+        <p class="pressure-explainer" id="pressure-explainer">
+          Looking for causes of “disk full → reboot frees hundreds of GB”…
+        </p>
+        <p class="muted" id="watcher-status" style="margin-top:-0.35rem;margin-bottom:0.75rem;font-size:0.82rem"></p>
+        <div class="history-wrap">
+          <div class="history-label">Free space over time <span class="muted" id="history-meta"></span></div>
+          <svg id="history-chart" class="history-chart" viewBox="0 0 320 64" preserveAspectRatio="none" aria-label="Free space history"></svg>
+        </div>
+        <div id="drop-events" class="drop-events" hidden></div>
+        <div id="suspect-cards" class="suspect-cards"></div>
+      </section>
+
+      <h2 class="section-title">Likely space hogs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Size</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-hotspots"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Home folder breakdown</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Folder</th>
+              <th>Size</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-home"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Browse <span id="mac-browse-path" class="mono muted">—</span></h2>
+      <div class="panel-tools">
+        <button type="button" class="btn ghost" id="btn-mac-up" disabled>Up one level</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Size</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-browse"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

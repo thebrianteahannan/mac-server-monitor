@@ -1,0 +1,22 @@
+services:
+  disk-monitor:
+    build: .
+    image: disk-monitor:local
+    container_name: disk-monitor
+    ports:
+      - "8787:8787"
+    environment:
+      HOST_HOME: /host/home
+      HOST_DISK_PATH: /host/home
+      NTFY_URL: https://ntfy.sh/Mac-ServerMonitor
+    volumes:
+      # Docker Engine API (containers / images / prune)
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Your Mac home — free-space stats + folder sizes + Docker.raw
+      - ${HOME}:/host/home:ro
+      # Persist alert history / cooldowns
+      - disk-monitor-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  disk-monitor-data:
