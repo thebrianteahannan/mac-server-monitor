@@ -29,4 +29,20 @@ def disk_measure_path() -> str:
 
 
 def running_in_docker() -> bool:
-    return Path("/.dockerenv").exists() or bool(os.environ.get("HOST_HOME"))
+    return Path("/.dockerenv").exists()
+
+
+def host_vm_path() -> Path:
+    """macOS /System/Volumes/VM (swapfiles). Bind-mounted in Docker."""
+    override = os.environ.get("HOST_VM_PATH", "").strip()
+    if override:
+        return Path(override)
+    return Path("/System/Volumes/VM")
+
+
+def host_private_vm_path() -> Path:
+    """macOS /private/var/vm (sleepimage). Bind-mounted in Docker."""
+    override = os.environ.get("HOST_PRIVATE_VM_PATH", "").strip()
+    if override:
+        return Path(override)
+    return Path("/private/var/vm")

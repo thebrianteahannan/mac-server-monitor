@@ -20,6 +20,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <a class="btn ghost central-back" id="central-back" href="http://127.0.0.1:8792/">← Central</a>
       <label class="auto">
         <input type="checkbox" id="auto-refresh" checked />
         Auto-refresh
@@ -153,6 +154,35 @@
         </div>
         <div id="drop-events" class="drop-events" hidden></div>
         <div id="suspect-cards" class="suspect-cards"></div>
+
+        <h3 class="subhead">Where the GBs went</h3>
+        <p class="muted accounting-note" id="accounting-note"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th>
+                <th>Size</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-accounting"></tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Memory swap / VM volume</h3>
+        <p class="muted" id="swap-summary">Loading…</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Size</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-swap-files"></tbody>
+          </table>
+        </div>
       </section>
 
       <h2 class="section-title">Likely space hogs</h2>

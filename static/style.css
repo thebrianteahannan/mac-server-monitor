@@ -218,6 +218,13 @@ main {
   background: transparent;
   border-color: var(--line);
   color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+a.btn.ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .btn.warn {
@@ -447,6 +454,24 @@ main {
   font-size: 0.84rem;
   color: var(--muted);
   line-height: 1.4;
+}
+
+.pressure-panel .subhead {
+  margin: 1.15rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.accounting-note {
+  margin: 0 0 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  max-width: 70ch;
+}
+
+tr.unexplained td {
+  background: #fff8f0;
+  font-weight: 600;
 }
 
 

@@ -8,15 +8,14 @@ services:
     environment:
       HOST_HOME: /host/home
       HOST_DISK_PATH: /host/home
+      # Filled by scripts/host_swap_snapshot.py on the Mac (Docker cannot mount /System/Volumes/VM).
+      HOST_SWAP_SNAPSHOT: /app/data/host_swap.json
       NTFY_URL: https://ntfy.sh/Mac-ServerMonitor
     volumes:
       # Docker Engine API (containers / images / prune)
       - /var/run/docker.sock:/var/run/docker.sock
       # Your Mac home — free-space stats + folder sizes + Docker.raw
       - ${HOME}:/host/home:ro
-      # Persist alert history / cooldowns
-      - disk-monitor-data:/app/data
+      # Persist alert history + host swap snapshots
+      - ./data:/app/data
     restart: unless-stopped
-
-volumes:
-  disk-monitor-data:

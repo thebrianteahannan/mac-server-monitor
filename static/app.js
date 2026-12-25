@@ -269,6 +269,66 @@ function renderPressure(pressure) {
       </article>`
     )
     .join("");
+
+  const acct = pressure.accounting || {};
+  $("#accounting-note").textContent = acct.note || "";
+  const acctRows = [...(acct.rows || [])];
+  if (acct.unexplained != null) {
+    acctRows.push({
+      label: "Still unexplained vs disk used",
+      bytes_human: acct.unexplained_human || "—",
+      note: `Disk reports ${acct.disk_used_human || "—"} used · accounted ${acct.accounted_human || "—"}`,
+      unexplained: true,
+    });
+  }
+  $("#tbody-accounting").innerHTML =
+    acctRows
+      .map(
+        (r) => `<tr class="${r.unexplained ? "unexplained" : ""}">
+      <td><div class="name">${escapeHtml(r.label || "")}</div></td>
+      <td class="mono">${escapeHtml(r.bytes_human || "—")}</td>
+      <td class="muted">${escapeHtml(r.note || "")}</td>
+    </tr>`
+      )
+      .join("") ||
+    `<tr><td colspan="3" class="muted">No accounting data yet</td></tr>`;
+
+  const swap = pressure.swap || {};
+  const swapBits = [
+    swap.vm_volume_human ? `VM volume ${swap.vm_volume_human}` : null,
+    swap.swap_used_human ? `swap ${swap.swap_used_human}` : null,
+    swap.sleepimage_human && swap.sleepimage
+      ? `sleepimage ${swap.sleepimage_human}`
+      : null,
+    swap.vm_volume_path ? `path ${swap.vm_volume_path}` : null,
+  ].filter(Boolean);
+  $("#swap-summary").textContent =
+    (swap.note ? swap.note + " " : "") +
+    (swapBits.length ? swapBits.join(" · ") : "No swap/VM data yet.");
+  const files = swap.swap_files || [];
+  const extra = [];
+  if (swap.sleepimage) {
+    extra.push({
+      name: "sleepimage",
+      size_human: swap.sleepimage_human,
+    });
+  }
+  const allFiles = [...files, ...extra];
+  $("#tbody-swap-files").innerHTML =
+    allFiles
+      .map(
+        (f) => `<tr>
+      <td><div class="name">${escapeHtml(f.name || "")}</div>
+        <div class="mono muted">${escapeHtml(f.path || "")}</div></td>
+      <td class="mono">${escapeHtml(f.size_human || "—")}</td>
+    </tr>`
+      )
+      .join("") ||
+    `<tr><td colspan="2" class="muted">${
+      swap.limited_in_docker
+        ? "VM volume not visible inside the container — rebuild disk-monitor to mount /System/Volumes/VM."
+        : "No swapfiles on disk right now (good — reboot or idle often clears them)."
+    }</td></tr>`;
 }
 
 function renderMac() {
@@ -621,5 +681,12 @@ $$(".mode-tabs .tab").forEach((tab) => {
 });
 setupFilters();
 setupActions();
+(function wireCentralBack() {
+  const a = document.getElementById("central-back");
+  if (!a) return;
+  const host = window.location.hostname || "127.0.0.1";
+  const proto = window.location.protocol === "https:" ? "https:" : "http:";
+  a.href = `${proto}//${host}:8792/`;
+})();
 refreshAll();
 scheduleRefresh();

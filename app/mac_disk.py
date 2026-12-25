@@ -146,6 +146,7 @@ def _hotspot_candidates() -> list[tuple[Path, str]]:
     home = host_home()
     # Avoid scanning all of ~/Library/Containers (very slow); Docker path is enough.
     return [
+        (home / "Library", "User Library"),
         (home / "Parallels", "Parallels VMs"),
         (home / "Library" / "Parallels", "Parallels VMs (Library)"),
         (home / "Library" / "Containers" / "com.docker.docker", "Docker Desktop data"),
